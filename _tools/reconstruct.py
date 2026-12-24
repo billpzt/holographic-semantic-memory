@@ -2,9 +2,20 @@ import sys
 import yaml
 from pathlib import Path
 
-# Fix Windows console encoding for Unicode/emojis
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding='utf-8')
+
+def find_token_path(token_id, root_dir='.'):
+    """Searches agent tokens first, then system tokens."""
+    agent_path = Path(root_dir) / '_agent' / 'tokens' / f"{token_id}.md"
+    if agent_path.exists():
+        return agent_path
+    
+    system_path = Path(root_dir) / '_system' / 'tokens' / f"{token_id}.md"
+    if system_path.exists():
+        return system_path
+    
+    return None
 
 def load_yaml_frontmatter(filepath):
     with open(filepath, 'r', encoding='utf-8') as f:
@@ -14,10 +25,10 @@ def load_yaml_frontmatter(filepath):
             return yaml.safe_load(content[3:end])
     return {}
 
-def get_token_decomposition(token_id, tokens_dir):
-    file_path = Path(tokens_dir) / f"{token_id}.md"
-    if not file_path.exists():
-        return [token_id]
+def get_token_decomposition(token_id, root_dir='.'):
+    file_path = find_token_path(token_id, root_dir)
+    if not file_path:
+        return [token_id] # Return as-is if not found
     
     data = load_yaml_frontmatter(file_path)
     if data.get('is_base', True):
@@ -25,12 +36,14 @@ def get_token_decomposition(token_id, tokens_dir):
     
     base_tokens = []
     for child in data.get('decomposes_to', []):
-        base_tokens.extend(get_token_decomposition(child, tokens_dir))
+        base_tokens.extend(get_token_decomposition(child, root_dir))
     return list(set(base_tokens))
 
 def reconstruct_memory(pattern_id, slot_fillings, root_dir='.'):
-    pattern_path = Path(root_dir) / '02_patterns' / f"{pattern_id}.md"
-    tokens_dir = Path(root_dir) / '01_tokens'
+    # Patterns can also be local or system, check local first
+    pattern_path = Path(root_dir) / '_agent' / 'patterns' / f"{pattern_id}.md"
+    if not pattern_path.exists():
+        pattern_path = Path(root_dir) / '_system' / 'patterns' / f"{pattern_id}.md"
     
     pattern_data = load_yaml_frontmatter(pattern_path)
     template = pattern_data.get('template', 'No template found.')
@@ -42,7 +55,7 @@ def reconstruct_memory(pattern_id, slot_fillings, root_dir='.'):
         
         if provided_token:
             required = slot['requires_token']
-            base_elements = get_token_decomposition(provided_token, tokens_dir)
+            base_elements = get_token_decomposition(provided_token, root_dir)
             
             if required in base_elements or provided_token == required:
                 filled_slots[slot_name] = provided_token.replace('token_', '').upper()

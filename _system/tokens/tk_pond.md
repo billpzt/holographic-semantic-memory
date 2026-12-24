@@ -1,5 +1,5 @@
 ---
-id: token_pond
+id: tk_pond
 type: semantic_token
 is_base: true
 decomposes_to: []

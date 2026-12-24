@@ -1,5 +1,5 @@
 ---
-id: token_sitting
+id: tk_sitting
 type: semantic_token
 is_base: true
 decomposes_to: []

@@ -4,11 +4,11 @@ type: comparison_pattern
 description: "Relating two entities via a shared or contrasting trait."
 slots:
   - name: entity_a
-    requires_token: token_frog
+    requires_token: tk_frog
   - name: entity_b
-    requires_token: token_pond
+    requires_token: tk_pond
   - name: shared_trait
-    requires_token: token_green
+    requires_token: tk_green
 template: "Both the {entity_a} and the {entity_b} share the quality of being {shared_trait}."
 ---
 # Comparison Pattern: Shared Trait

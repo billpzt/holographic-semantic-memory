@@ -1,5 +1,5 @@
 ---
-id: token_green
+id: tk_green
 type: semantic_token
 is_base: true
 decomposes_to: []

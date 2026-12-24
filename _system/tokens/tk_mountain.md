@@ -1,10 +1,10 @@
 ---
-id: token_fire
+id: tk_mountain
 type: semantic_token
 is_base: true
 decomposes_to: []
-aliases: [fire]
+aliases: [mountain]
 ---
-# FIRE
+# MOUNTAIN
 
 A base, irreducible semantic token.

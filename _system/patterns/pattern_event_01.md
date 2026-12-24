@@ -4,13 +4,13 @@ type: event_pattern
 description: "A living being performing an action in a location, with optional descriptors."
 slots:
   - name: subject
-    requires_token: token_living_being
+    requires_token: tk_living_being
   - name: descriptor_1
-    requires_token: token_green
+    requires_token: tk_green
   - name: action
-    requires_token: token_sitting
+    requires_token: tk_sitting
   - name: location
-    requires_token: token_pond
+    requires_token: tk_pond
 template: "The {descriptor_1} {subject} was {action} in the {location}."
 ---
 # Event Pattern: Being in a Location

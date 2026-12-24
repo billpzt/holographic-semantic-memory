@@ -2,11 +2,11 @@
 
 When you encounter new information, a user request, or an event that should be remembered, **do not just store it as raw text**. Follow this strict 5-step holographic ingestion process:
 
-## Step 1: Tokenize (Decompose)
 Break the new information down into its core semantic concepts. 
-- Check `01_tokens/` to see if these concepts already exist.
-- If a concept is complex (e.g., "VOLCANO"), check if it can be decomposed into existing base tokens (e.g., `token_fire` + `token_mountain`).
-- **If a base concept is entirely new**, propose a new token file in `01_tokens/` with `is_base: true`.
+- Check `_system/tokens/` for universal concepts (e.g., `token_entity`, `token_time`).
+- Check `_agent/tokens/` for existing personal/project-specific concepts.
+- **If a new personal concept is needed** (e.g., `token_dark_mode`), create it in `_agent/tokens/` and link it to a universal base (e.g., `decomposes_to: [token_attribute]`).
+- **If a new universal concept is discovered**, propose it for `_system/tokens/` (rare, requires justification).
 
 ## Step 2: Pattern Match
 Determine the *relationship* between these tokens. 

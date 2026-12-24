@@ -6,18 +6,19 @@ if sys.platform == "win32":
     sys.stdout.reconfigure(encoding='utf-8')
 
 def find_token_path(token_id, root_dir='.'):
-    """Searches agent tokens first, then system tokens."""
-    agent_path = Path(root_dir) / '_agent' / 'tokens' / f"{token_id}.md"
+    agent_path = Path(root_dir) / '_memory' / '_agent' / 'tokens' / f"{token_id}.md"
     if agent_path.exists():
         return agent_path
     
-    system_path = Path(root_dir) / '_system' / 'tokens' / f"{token_id}.md"
+    system_path = Path(root_dir) / '_memory' / '_system' / 'tokens' / f"{token_id}.md"
     if system_path.exists():
         return system_path
     
     return None
 
 def load_yaml_frontmatter(filepath):
+    if not filepath or not filepath.exists():
+        return {}
     with open(filepath, 'r', encoding='utf-8') as f:
         content = f.read()
         if content.startswith('---'):
@@ -40,9 +41,9 @@ def get_token_decomposition(token_id, root_dir='.'):
     return list(set(base_tokens))
 
 def reconstruct_memory(pattern_id, slot_fillings, root_dir='.'):
-    pattern_path = Path(root_dir) / '_agent' / 'patterns' / f"{pattern_id}.md"
+    pattern_path = Path(root_dir) / '_memory' / '_agent' / 'patterns' / f"{pattern_id}.md"
     if not pattern_path.exists():
-        pattern_path = Path(root_dir) / '_system' / 'patterns' / f"{pattern_id}.md"
+        pattern_path = Path(root_dir) / '_memory' / '_system' / 'patterns' / f"{pattern_id}.md"
     
     pattern_data = load_yaml_frontmatter(pattern_path)
     template = pattern_data.get('template', 'No template found.')

@@ -1,12 +1,11 @@
 import sys
-import yaml
 from pathlib import Path
 
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding='utf-8')
 
 def create_or_update_token(token_id: str, decomposes_to: list, root_dir='.'):
-    token_path = Path(root_dir) / '_agent' / 'tokens' / f"{token_id}.md"
+    token_path = Path(root_dir) / '_memory' / '_agent' / 'tokens' / f"{token_id}.md"
     is_base = len(decomposes_to) == 0
     
     content = f"""---
@@ -23,6 +22,7 @@ aliases: [{token_id.replace('tk_', '')}]
     else:
         content += "\nA base, irreducible semantic token."
 
+    token_path.parent.mkdir(parents=True, exist_ok=True)
     with open(token_path, 'w', encoding='utf-8') as f:
         f.write(content)
     print(f"✅ Created/Updated: {token_path.name}")

@@ -1,6 +1,10 @@
-import yaml
 import sys
+import yaml
 from pathlib import Path
+
+# Fix Windows console encoding for Unicode/emojis
+if sys.platform == "win32":
+    sys.stdout.reconfigure(encoding='utf-8')
 
 def load_yaml_frontmatter(filepath):
     with open(filepath, 'r', encoding='utf-8') as f:

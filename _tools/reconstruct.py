@@ -73,6 +73,6 @@ if __name__ == "__main__":
         "location": "tk_pond"
     }
     
-    memory_text, _ = reconstruct_memory("pattern_event_01", fillings)
+    memory_text, _ = reconstruct_memory("pt_event_01", fillings)
     print("🧠 RECONSTRUCTED MEMORY:")
     print(memory_text)

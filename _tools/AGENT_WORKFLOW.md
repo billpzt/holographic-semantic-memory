@@ -12,7 +12,7 @@ Break the new information down into its core semantic concepts.
 ## Step 2: Pattern Match
 Determine the *relationship* between these tokens. 
 - Check `_system/patterns/` and `_agent/patterns/` for an existing pattern.
-- **If no existing pattern fits**, propose a new pattern file in `_agent/patterns/` following the `_factory/pattern_schema.md`.
+- **If no existing pattern fits**, propose a new pattern file in `_agent/patterns/` following the `_factory/pt_schema.md`.
 
 ## Step 3: Validate Constraints
 Ensure every token you are using satisfies the `requires_token` constraint of the pattern's slots. 
@@ -22,7 +22,7 @@ Generate the final memory string. Save this reconstructed string as a new file i
 The instance file MUST contain:
   ```markdown
   ---
-  source_pattern: pattern_[name]
+  source_pattern: pt_[name]
   tokens_used: [tk_a, tk_b, tk_c]
   timestamp: [current_date]
   ---

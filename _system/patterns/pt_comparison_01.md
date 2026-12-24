@@ -1,5 +1,5 @@
 ---
-id: pattern_comparison_01
+id: pt_comparison_01
 type: comparison_pattern
 description: "Relating two entities via a shared or contrasting trait."
 slots:

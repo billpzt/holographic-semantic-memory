@@ -1,5 +1,5 @@
 ---
-id: pattern_event_01
+id: pt_event_01
 type: event_pattern
 description: "A living being performing an action in a location, with optional descriptors."
 slots:

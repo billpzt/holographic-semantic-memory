@@ -1,6 +1,6 @@
 ```markdown
 ---
-id: pattern_causal_01
+id: pt_causal_01
 type: causal_pattern
 description: "Links a triggering event or state to a resulting event or state."
 slots:

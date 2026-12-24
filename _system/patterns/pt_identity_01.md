@@ -1,5 +1,5 @@
 ---
-id: pattern_identity_01
+id: pt_identity_01
 type: identity_pattern
 description: "Defines an entity by its core category and descriptive attributes, without implying action."
 slots:

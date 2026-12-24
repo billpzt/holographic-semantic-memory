@@ -1,5 +1,5 @@
 ---
-id: token_[name]
+id: tk_[name]
 type: semantic_token
 is_base: true
 decomposes_to: []

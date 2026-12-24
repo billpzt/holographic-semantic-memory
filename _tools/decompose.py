@@ -1,5 +1,10 @@
+import sys
 import yaml
 from pathlib import Path
+
+# Fix Windows console encoding for Unicode/emojis
+if sys.platform == "win32":
+    sys.stdout.reconfigure(encoding='utf-8')
 
 def create_or_update_token(token_id: str, decomposes_to: list, root_dir='.'):
     token_path = Path(root_dir) / '01_tokens' / f"{token_id}.md"

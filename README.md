@@ -25,3 +25,17 @@ my-project/
 │   ├── MEMORY_AGENTS.md          # Memory agent routing
 │   └── MEMORY_CONTEXT.md         # Memory philosophy
 └── AGENTS.md                     # Your project's main agent routing
+
+🚀 Installation
+
+Add HSM to Your Project
+
+1. Copy the _memory/ folder into your project root.
+2. Update your project's AGENTS.md to reference _memory/MEMORY_AGENTS.md.
+3. Start building memories in _memory/_agent/.
+
+🧪 Quick Test
+
+python _memory/_tools/reconstruct.py
+
+Licensed under MIT. Inspired by the holonomic brain theory and compositional semantics.

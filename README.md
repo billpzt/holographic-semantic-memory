@@ -3,7 +3,7 @@
 An agentic memory system inspired by the holonomic brain theory, where memories are not stored as monolithic text, but as **reconstructive patterns of atomic semantic tokens**.
 
 ## 🌌 Core Philosophy
-Inspired by neuroscientist Karl Pribram, Michael Talbot's *The Holographic Universe*, and compositional linguistics, this system treats memory like a hologram: **the part contains the whole**. 
+Inspired by neuroscientist Karl Pribram, Michael Talbot's *The Holographic Universe*, and compositional linguistics, and integrating Jake Van Clief's Interpretable Context Methodology (ICM) this system treats memory like a hologram: **the part contains the whole**. 
 
 - **Semantic Tokenization**: Memories are broken down into the least reducible units of meaning (e.g., `GREEN`, `WATER`, `LIVING_BEING`).
 - **Memory as Recipe (MadLibs)**: We don't store "The big green frog sat in the pond." We store a *Pattern* (Event) and fill its slots with *Tokens*. This saves space and allows infinite recombination.

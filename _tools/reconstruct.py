@@ -28,7 +28,7 @@ def load_yaml_frontmatter(filepath):
 def get_token_decomposition(token_id, root_dir='.'):
     file_path = find_token_path(token_id, root_dir)
     if not file_path:
-        return [token_id] # Return as-is if not found
+        return [token_id]
     
     data = load_yaml_frontmatter(file_path)
     if data.get('is_base', True):
@@ -40,7 +40,6 @@ def get_token_decomposition(token_id, root_dir='.'):
     return list(set(base_tokens))
 
 def reconstruct_memory(pattern_id, slot_fillings, root_dir='.'):
-    # Patterns can also be local or system, check local first
     pattern_path = Path(root_dir) / '_agent' / 'patterns' / f"{pattern_id}.md"
     if not pattern_path.exists():
         pattern_path = Path(root_dir) / '_system' / 'patterns' / f"{pattern_id}.md"
@@ -58,7 +57,7 @@ def reconstruct_memory(pattern_id, slot_fillings, root_dir='.'):
             base_elements = get_token_decomposition(provided_token, root_dir)
             
             if required in base_elements or provided_token == required:
-                filled_slots[slot_name] = provided_token.replace('token_', '').upper()
+                filled_slots[slot_name] = provided_token.replace('tk_', '').upper()
             else:
                 raise ValueError(f"Token '{provided_token}' does not satisfy requirement '{required}'")
         else:
@@ -68,10 +67,10 @@ def reconstruct_memory(pattern_id, slot_fillings, root_dir='.'):
 
 if __name__ == "__main__":
     fillings = {
-        "subject": "token_frog",
-        "descriptor_1": "token_green",
-        "action": "token_sitting",
-        "location": "token_pond"
+        "subject": "tk_frog",
+        "descriptor_1": "tk_green",
+        "action": "tk_sitting",
+        "location": "tk_pond"
     }
     
     memory_text, _ = reconstruct_memory("pattern_event_01", fillings)

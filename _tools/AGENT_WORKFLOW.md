@@ -28,3 +28,13 @@ Use the `_tools/reconstruct.py` logic (or replicate it in your reasoning) to gen
   ---
   # Reconstructed Memory
   [The generated string]
+
+## Step 5: Commit to Memory
+If you created any new tokens or patterns, save them to their respective folders. The memory is now permanently part of the holographic web.
+
+Rule of Thumb: If you find yourself writing a long paragraph of raw text to "remember" something, you are doing it wrong. Break it down. Find the tokens. Find the pattern. Reconstruct.
+template: "Because the {cause_entity} did {cause_action}, the {effect_entity} did {effect_action}."
+---
+# Causal Pattern: Trigger and Outcome
+Used to store relational knowledge about cause and effect. 
+Example: "Because the FIRE did SPREAD, the MOUNTAIN did ERUPT."

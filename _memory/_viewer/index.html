@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Field explorer · Holographic Semantic Memory</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#080d16;--panel:#101825;--edge:#273348;--dim:#a0b0c7;--mint:#67ecd9;--mono:Consolas,monospace}
+body{margin:0;background:var(--bg);color:#eef4fc;font:15px/1.5 "Segoe UI",sans-serif}
+main,header>div{max-width:1440px;margin:auto;padding:0 4vw}
+header{border-bottom:1px solid var(--edge)}
+header>div,.line,.brand,nav,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header>div{height:72px}
+.brand{font-weight:600;letter-spacing:-.25px}
+svg{color:var(--mint);flex:none}
+small,.small,.legend,summary{font-size:13px;color:var(--dim)}
+main{padding-bottom:40px}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,3vw,40px);font-weight:550;letter-spacing:-1.3px}
+h2{font-size:17px;letter-spacing:-.25px;font-weight:600}
+.intro{margin:26px 0 22px}
+button,select{font:inherit;color:inherit;background:transparent;cursor:pointer;border:0}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+#reset,select{background:#162133;border:1px solid #32425b;border-radius:8px;padding:9px 14px}
+button:hover,summary:hover{color:white;background:#1c2a3d}
+.layout{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(315px,1fr);gap:20px;align-items:start}
+section,aside{background:var(--panel);border:1px solid var(--edge);border-radius:15px;overflow:hidden;min-width:0}
+.pad{padding:18px 21px}
+nav{gap:3px;background:#090f19;padding:4px;border-radius:9px}
+nav button{padding:6px 12px;color:var(--dim);font-size:13px;border-radius:6px}
+nav button[aria-pressed=true]{color:var(--mint);background:#19323b}
+#map{display:block;width:100%;height:clamp(300px,39vh,530px);background:#080e21}
+.legend{justify-content:start;gap:10px;font:12px var(--mono);padding:14px 21px;border-bottom:1px solid var(--edge)}
+#gradient{width:90px;height:7px;border-radius:4px;background:linear-gradient(90deg,#181337,#3658a0,#29aeba,#c5ffec)}
+#viewLabel{margin-left:auto;text-align:right}
+output,.score,#probe,#dataset{font:13px var(--mono);color:var(--mint)}
+#dataset{letter-spacing:.06em;font-size:12px;text-align:right}
+#spectrum{display:block;width:100%;height:66px;margin-top:14px;cursor:crosshair;touch-action:pan-y}
+input{accent-color:var(--mint);cursor:pointer}input[type=range]{width:100%;margin:8px 0 0}
+select{display:block;width:100%;margin-top:9px;max-width:100%}
+#matches{margin-top:23px}
+#list{max-height:470px;overflow:auto;margin-top:10px}
+.row{display:flex;align-items:center;border-top:1px solid var(--edge);gap:9px;padding:6px 0}
+.row input{width:16px;height:16px;flex:none;margin:0}
+.row button{flex:1;text-align:left;padding:9px 7px;border-radius:6px;min-width:0;font-size:14px;overflow-wrap:anywhere}
+.row button[aria-pressed=true]{background:#192939}
+.row button[aria-pressed=true] .name{color:var(--mint)}
+.row button:disabled{opacity:.55;cursor:default}
+.row .line{align-items:baseline}
+.score{white-space:nowrap;flex:none}.track{margin-top:9px;height:3px;background:#28374d;border-radius:3px}
+.bar{height:100%;background:var(--mint)}
+#detail{border-top:1px solid var(--edge);padding:17px 21px;background:#0c1421;overflow-wrap:anywhere}
+#detail p{margin-top:5px}
+details{margin-top:18px;color:var(--dim);max-width:900px;font-size:14px}
+summary{cursor:pointer;padding:5px 0}
+details p{margin-top:9px}
+@media(max-width:920px){.layout{grid-template-columns:1fr}#list{max-height:none}}
+@media(max-width:570px){.pad{padding:15px}.brand{font-size:13px;gap:7px}header>div{height:64px}#dataset{font-size:10px}.toolbar,.metrics{flex-direction:column;align-items:start;gap:7px}.legend{padding:11px 14px;font-size:11px}#gradient{width:48px}#map{height:275px}nav{width:100%}nav button{flex:1;padding:7px 4px}.intro{margin:18px 0}#reset{padding:7px 11px}}
+#simulation{display:grid;grid-template-columns:1fr 1.18fr 1fr;margin-bottom:20px}
+#simulation>div{min-width:0;padding:17px 21px}
+#simulation>div+div{border-left:1px solid var(--edge)}
+#simulation button{background:#1b3444;color:var(--mint);padding:6px 11px;border-radius:7px;font-weight:600;font-size:13px}
+#simulation button:hover{background:#285064}
+#simulation button:disabled{opacity:.42;cursor:default}
+#simulation .line{gap:6px;flex-wrap:wrap}
+#day{margin:17px 0 2px}
+#trajectory{display:block;width:100%;height:61px;margin:6px 0}
+#target{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:3px 0 7px}
+#weight{font:600 18px var(--mono);color:var(--mint)}
+#groups{overflow-wrap:anywhere;font-size:14px;margin-top:9px;max-height:100px;overflow:auto}
+#groups p{margin:4px 0}
+#groups small{display:block}
+#simulation label{font-weight:600}
+#simulation input[type=checkbox]{width:16px;height:16px;vertical-align:middle;margin-right:6px}
+#simulation .small{font-size:12px}
+.amp{display:block;font:12px var(--mono);color:var(--dim);margin-top:5px}
+#list{max-height:540px}
+@media(max-width:990px){#simulation{grid-template-columns:1fr 1fr}#simulation>div:last-child{grid-column:1/-1;border-top:1px solid var(--edge);border-left:0}}
+@media(max-width:640px){#simulation{display:block}#simulation>div+div{border-left:0;border-top:1px solid var(--edge)}#simulation>div{padding:14px}}
+#abstractions{margin-bottom:20px}
+#ruleContent:not([hidden]){display:grid;grid-template-columns:minmax(290px, 1fr) minmax(0,1.75fr)}
+#ruleContent>div{min-width:0;padding:18px 21px}
+#ruleContent>div+div{border-left:1px solid var(--edge)}
+#ruleContent .line{flex-wrap:wrap;gap:6px}
+#ruleState{font:12px var(--mono);letter-spacing:.08em;color:var(--mint);text-transform:uppercase}
+#ruleState.warn,.other strong{color:#ffbf7e}
+#ruleTitle{margin:9px 0 3px;font-size:20px;overflow-wrap:anywhere}
+#hypothesis[hidden]{display:none}
+#minimum{display:inline-block;width:auto;margin:0 0 0 5px;padding:3px 8px}
+#evidenceRows{max-height:252px;overflow:auto;margin:8px 0}
+.citation{display:grid;grid-template-columns:18px minmax(0,1.7fr) minmax(0,1fr) 64px;border-top:1px solid var(--edge);align-items:center;gap:10px;padding:6px 0;font-size:13px;overflow-wrap:anywhere}
+.citation input{width:16px;height:16px;margin:0}
+.citation button{text-align:left;padding:3px;border-radius:5px;overflow-wrap:anywhere}
+.citation small,#ruleId{display:block;font:11px var(--mono);color:var(--dim);margin-top:3px;overflow-wrap:anywhere}
+.citation span{color:var(--dim)}
+.citation strong{text-align:right;font-size:12px;font-weight:500}
+.citation.support strong,#examples{color:var(--mint)}
+.citation.off>*:not(input){opacity:.6}
+#ratio{width:76px;height:76px;display:grid;place-items:center;flex:none;border-radius:100%;background:conic-gradient(var(--mint) var(--portion),#324158 0)}
+#fraction{display:grid;place-items:center;background:var(--panel);border-radius:100%;width:63px;height:63px;font:600 19px var(--mono)}
+#coverage{display:flex;align-items:center;gap:14px;margin:14px 0}
+#examples{font-size:14px;overflow-wrap:anywhere}
+#summaryCounts{font-size:12px;color:var(--dim);margin-top:5px}
+@media(max-width:990px){#ruleContent:not([hidden]){display:block}#ruleContent>div+div{border-left:0;border-top:1px solid var(--edge)}}
+@media(max-width:600px){#ruleContent>div{padding:14px}.citation{grid-template-columns:18px 1fr 58px;gap:3px 7px}.citation span{grid-column:2;grid-row:2;padding-left:3px}.citation strong{grid-column:3;grid-row:1}#evidenceRows{max-height:335px}}
+#insights{display:inline-flex;margin-bottom:12px;border:1px solid var(--edge)}
+#insights button{font-size:14px}
+#formation{margin-bottom:20px}
+#formationBody:not([hidden]){display:grid;grid-template-columns:minmax(330px,1.1fr) minmax(0,1.8fr)}
+#formationBody>div{padding:19px 21px;min-width:0}
+#formationBody>div+div{border-left:1px solid var(--edge)}
+#formationBody .line{flex-wrap:wrap}
+#formationStatus{font:12px var(--mono);color:var(--mint);text-transform:uppercase;letter-spacing:.08em}
+#formationStatus.warn,.partial strong{color:#ffbf7e}
+#proposalId{font:11px var(--mono);overflow-wrap:anywhere}
+#members{font-size:23px;overflow-wrap:anywhere;margin:11px 0 0}
+#definition{font-size:14px;color:var(--dim);margin:2px 0 14px}
+#proposal{font-size:14px}
+#useConcept{background:var(--mint);color:#08232b;padding:8px 11px;border-radius:7px;font-size:14px;font-weight:600}
+#useConcept:disabled,#allEvidence:disabled{opacity:.45;cursor:default}
+#allEvidence{font-size:13px;color:var(--mint);padding:6px 9px;border:1px solid var(--edge);border-radius:6px}
+#pairs{table-layout:fixed;width:100%;border-spacing:4px;margin:0 -4px 12px;overflow-wrap:anywhere}
+#pairs th{font:13px var(--mono);color:var(--dim)}
+#pairs td:first-child,#pairs th:first-child{text-align:left}
+#pairs td button{width:100%;border-radius:6px;background:#19383f;color:var(--mint);padding:6px;font:14px var(--mono)}
+#pairs td button:hover,#pairs td button[aria-pressed=true]{background:#67ecd9;color:#062a33}
+#trace{max-height:312px;overflow:auto;margin:10px 0;scrollbar-color:#465c75 transparent}
+#trace .citation{min-height:53px}
+#formationBody>div:first-child{background:linear-gradient(140deg,#122633,#101825 68%)}
+@media(max-width:960px){#formationBody:not([hidden]){display:block}#formationBody>div+div{border-left:0;border-top:1px solid var(--edge)}}
+@media(max-width:560px){#formationBody>div{padding:14px}#insights button{padding:8px}#insights{display:flex}}
+#evaluation{border-top:1px solid var(--edge);padding:16px 21px;background:#0c1421}
+#evaluation .line{justify-content:flex-start;flex-wrap:wrap}
+#decision{background:#423722;color:#ffd18b;border-radius:6px;padding:3px 9px;font-size:13px}
+#decision[data-level=retain]{background:#143b39;color:var(--mint)}
+#metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:13px 0}
+#metrics div{padding-left:12px;border-left:2px solid #345978}
+#metrics strong{display:block;font:21px var(--mono);color:var(--mint);margin:3px 0}
+#metrics span{font-weight:500;font-size:14px}
+#evaluation details{margin-top:0}
+#peer{color:var(--mint);text-decoration:underline}
+@media(max-width:730px){#metrics{grid-template-columns:1fr 1fr}#evaluation{padding:14px}}
+</style></head>
+<body><header><div>
+<div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><ellipse cx="20" cy="20" rx="18" ry="7"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(60 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(120 20 20)"/><circle cx="20" cy="20" r="2" fill="currentColor"/></svg>Holographic Semantic Memory</div>
+<span id="dataset"></span></div></header>
+<main><div class="line intro"><h1>Field explorer</h1><button id="reset">↺ Reset</button></div>
+<nav id="insights" aria-label="Explore learned relationships"><button id="showFormation">New concepts</button><button id="showRules">Known categories</button></nav>
+<section id="formation" aria-label="Concept formation">
+<div id="formationEmpty" class="pad" hidden>No proposed concepts yet. Record at least two members that each occur with the same two values in a second role.</div>
+<div id="formationBody">
+<div>
+<div class="line"><strong id="formationStatus" aria-live="polite"></strong><small id="proposalId"></small></div>
+<select id="proposal" aria-label="Choose a proposed concept"></select>
+<h2 id="members"></h2><p id="definition"></p>
+<div style="max-height:195px;overflow:auto"><table id="pairs" aria-label="Records per member and context"></table></div>
+<div class="line"><small id="formationStats"></small><button id="useConcept">Recall concept</button></div>
+</div>
+<div>
+<div class="line"><h2 id="traceHeading">Source memories</h2><button id="allEvidence">Show all</button></div>
+<div id="trace"></div>
+<p class="small">Select a count to inspect its records. Toggle a source to test membership, or select its text to see the wave field.</p>
+</div>
+</div>
+<div id="evaluation" hidden>
+<div class="line"><h2>Concept evaluation</h2><strong id="decision" aria-live="polite"></strong><button id="peer" hidden>Inspect closest proposal</button></div>
+<div id="metrics"></div>
+<p id="why" class="small"></p>
+<details><summary>How is this recommendation made?</summary>
+<p>Novelty measures how selective the group is. The adjusted p-value tests shared membership against random overlap across context pairs for these roles. Held-out recovery checks whether a member still qualifies when one supporting record is removed. Redundancy compares member sets with other proposals for the same roles.</p>
+<p>Review overlap at 80% or more. Otherwise recommend retention with novelty of at least 20%, adjusted p at most 0.05 and recovery of at least 50%. Other proposals stay under observation. Repeated records can inflate recovery. This is an exploratory check, not a forecast. Recommendations do not modify memory.</p>
+</details></div>
+</section>
+<section id="abstractions" aria-label="Semantic abstraction">
+<div hidden id="ruleEmpty" class="pad">No supported abstractions yet. Add observations with the same context and two different examples of one category.</div>
+<div id="ruleContent">
+<div><div class="line"><strong id="ruleState"></strong><small id="ruleId"></small></div>
+<select id="hypothesis" aria-label="Choose a hypothesis"></select>
+<h2 id="ruleTitle"></h2><p id="claim" aria-live="polite"></p>
+<div id="coverage"><div id="ratio"><span id="fraction"></span></div><div><div id="examples"></div><p id="summaryCounts"></p></div></div>
+<p class="small">Coverage counts recorded values. Rehearsal and decay change recall strength only.</p></div>
+<div><div class="line"><h2>Supporting evidence</h2><label class="small">Minimum support<select id="minimum"><option>2</option><option>3</option><option>4</option><option>5</option><option>10</option></select></label></div>
+<div id="evidenceRows"></div>
+<p class="small">Toggle observations to test the hypothesis. Select a memory to inspect its interference below.</p></div>
+</div></section>
+<section id="simulation" aria-label="Memory simulation">
+<div>
+<div class="line"><label for="day">Time since snapshot</label><output for="day" id="elapsed"></output></div>
+<input type="range" id="day" min="0" max="180" value="0">
+<div class="line small"><span>Today</span><span>90 days</span><span>180 days</span></div>
+<div class="line" style="margin-top:13px"><button id="advance">+30 days</button><span class="small">Simulation only</span></div>
+</div>
+<div>
+<div class="line"><strong>Selected strength</strong><output id="weight"></output></div>
+<div id="target"></div>
+<canvas id="trajectory" role="img" aria-label="Selected memory strength over 180 days"></canvas>
+<div class="line"><span class="small" id="life"></span><button id="boost">Reinforce +0.5</button></div>
+</div>
+<div>
+<div class="line"><label><input type="checkbox" id="consolidated" checked>Consolidation</label><output id="gain"></output></div>
+<div id="groups"></div>
+</div>
+</section>
+<div class="layout"><section>
+<div class="pad line toolbar"><h2>Wave field</h2><nav aria-label="Field display"><button data-mode="intensity">Intensity</button><button data-mode="phase">Phase</button><button data-mode="interference">Interference</button></nav></div>
+<canvas id="map" role="img" aria-label="Plane wave projection"></canvas>
+<div class="legend"><span id="low"></span><span id="gradient"></span><span id="high"></span><span id="viewLabel"></span></div>
+<div class="pad">
+<div class="line"><label for="bins">Retained frequency bins</label><output for="bins" id="count"></output></div>
+<input id="bins" type="range" min="1">
+<div class="line small"><span>1 bin</span><span>Full field</span></div>
+<canvas id="spectrum" role="img" aria-label="Full field magnitudes. Muted bins are excluded from recall."></canvas>
+<div class="line metrics"><label for="cursor" class="small">Inspect a frequency bin</label><span id="probe"></span></div>
+<input type="range" id="cursor" min="1" value="1" aria-label="Inspect frequency bin">
+</div></section>
+<aside><div class="pad">
+<label for="cue"><strong>Recall cue</strong></label><select id="cue"></select>
+<div class="line" id="matches"><h2>Memory ranking</h2><small id="active"></small></div>
+<p class="small">Toggle memories to change the field. Select a row to compare its interference.</p>
+<div id="list"></div>
+</div><div id="detail" aria-live="polite"></div></aside></div>
+<details><summary>How to read the field and scores</summary>
+<p>A proposal groups tokens that each appear with both context values in separate records of one pattern. Counts use literal observations only. Partial rows lack a second context. Other rows have a different value. Disabling evidence recalculates membership. A proposal is withdrawn below two members. Recall combines the current members’ role cues with equal weight.</p>
+<p>Move the timeline to simulate up to 180 days of exponential decay. Select a ranked memory and reinforce it at the displayed day. A boost adds 0.5 before consolidation, up to 3. The graph shows its projected strength and any scheduled boosts. Rewinding keeps future boosts. Reset clears all simulated changes.</p>
+<p>When two or more active memories share at least two recorded roles in one pattern, consolidation increases each supporting memory’s amplitude by 25% once. This is a retrieval heuristic. It never adds new observations. The selected strength differs from the cue-specific score.</p>
+<p>Each active memory binds its ID wave to its weighted cues. Their sum forms the complex field. Intensity and phase show a two-dimensional projection using up to 32 grouped plane waves of that field. Interference compares the cue-decoded wave with the selected memory’s ID. The image is a projection with relative colors. The spectrum below it measures the actual Fourier coefficients.</p>
+<p>Scores use the retained bins directly. A higher signed correlation means a closer match, not a probability. Related concepts can score highly without being recorded facts. Try retaining only a few bins to see noise change the ranking. The checkboxes and sliders only affect this page.</p>
+</details></main>
+<script id="hsm-data" type="application/json">__HSM_DATA__</script>
+<script>/*__HSM_JS__*/</script></body></html>

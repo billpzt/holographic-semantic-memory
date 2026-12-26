@@ -61,15 +61,18 @@
     }
     cue.append(g);
   }
-  const evidence = evidencePanel(data, active, records, (id,on)=>{
+  const toggleRecord = (id,on)=>{
     if (on) active.add(id); else active.delete(id);
     update(true);
-  }, (id,key)=>{
+  };
+  const inspectRecord = (id,key)=>{
     selected=id; cue.value=key; mode="interference"; update(true);
     document.querySelector(".layout").scrollIntoView({block:"start"});
-    rows.get(id).lastChild.focus({preventScroll:true});
-    rows.get(id).scrollIntoView({block:"nearest"});
-  });
+    rows.get(selected).lastChild.focus({preventScroll:true});
+    rows.get(selected).scrollIntoView({block:"nearest"});
+  };
+  const evidence = evidencePanel(data, active, records, toggleRecord, inspectRecord);
+  const formation = formationPanel(data, active, records, toggleRecord, inspectRecord, cue, ()=>update(true));
   const rows = new Map();
   for (const r of data.records) {
     const row = document.createElement("div");
@@ -125,7 +128,10 @@
     const r = records.get(selected), key = cue.value;
     const literal = Object.entries(r.slots).some(([role,token]) =>
       key === "token:"+token || key === "role:"+role+"="+token);
-    const kind = literal ? "Recorded cue" : r.features[key] ? "Related cue" : "No indexed match";
+    const concept = formation.current();
+    const kind = key==="concept:current" && concept ?
+      (concept.members.includes(r.slots[concept.member_role]) ? "Concept member" : "No literal member") :
+      literal ? "Recorded cue" : r.features[key] ? "Related cue" : "No indexed match";
     const title = document.createElement("strong"), p = document.createElement("p");
     title.textContent = kind + " · " + r.id;
     p.className = "small";
@@ -138,6 +144,7 @@
     const n = +bins.value;
     if (recompute) {
       evidence.render();
+      formation.render();
       simulation = simulateDynamics(data, active, +day.value, boosts, $("consolidated").checked);
       full = computeField(data, active, cue.value, d, simulation.weights);
     }
@@ -166,6 +173,7 @@
   }
   function reset() {
     evidence.reset();
+    formation.reset();
     day.value=0; boosts.length=0; $("consolidated").checked=true;
     records.forEach(r=>active.add(r.id));
     cue.value = data.cues["token:tk_water"] ? "token:tk_water" : cue.options[0].value;

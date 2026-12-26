@@ -149,8 +149,8 @@ but omit source metadata and the event log. Only the CLI saves boosts.
 
 ## Semantic abstraction and evidence
 
-Run `python -m _memory visualize evidence.html --demo` to explore seven
-example records without adding them to your catalog. Of four frog sightings,
+Run `python -m _memory visualize evidence.html --demo` to explore nine
+example records without adding them to your catalog. Open **Known categories**. Of four frog sightings,
 two are in a pond, one is in a lake and one is in a forest. The first three
 support a shared category, water body. The forest remains visible alongside
 the supporting records. Uncheck the lake. The hypothesis loses support
@@ -185,3 +185,39 @@ and tokens. Evidence can change without changing that ID.
   their own evidence, or change the original records. Multiple IDs from a
   single source can represent correlated evidence. Reinforcement, simulated
   time and Fourier noise affect retrieval, never the evidence count.
+
+## Autonomous concept formation
+
+Open **New concepts** in a demo export. The catalog does not need a category
+for subjects seen both sitting and swimming. The engine discovers this group
+because the duck and the frog each appear with both actions in separate
+events. Select a count to see its source IDs. Exclude the duck swimming in
+the pond to withdraw the proposal, then restore it. **Recall concept** uses
+the mean of the current members’ role cues to rank the entire Fourier field.
+A high retrieval score alone never establishes membership.
+
+For your own catalog run the following commands, substituting a returned
+`tk_learned_...` ID for CONCEPT_ID.
+
+```sh
+python -m _memory concepts
+python -m _memory concepts --token tk_frog --min-members 2
+python -m _memory recall --concept CONCEPT_ID
+python -m _memory propose CONCEPT_ID
+```
+
+The miner considers every ordered pair of distinct roles within a pattern.
+For each pair of context values, it finds members recorded with **both**.
+Two different members are required, so four distinct records are the
+minimum. Different role directions can yield different proposals. Evidence
+is classified as supporting, partial, other or missing. IDs identify the
+pattern, roles and context pair and remain stable when membership changes.
+Reinforcement, related terms and existing type links cannot supply evidence.
+
+The CLI includes source labels and timestamps. Browser exports omit these.
+The propose command saves a private Markdown review snapshot, including all
+evidence, under `_memory/_agent/proposals/`. It refuses to overwrite an
+existing snapshot. Saved proposals never enter the token catalog or feed
+back into inference. Discovery and recall always recheck current observations.
+A proposal groups observed behavior and can be coincidental. It does not
+establish an inherent property of a member.

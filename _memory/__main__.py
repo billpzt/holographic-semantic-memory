@@ -38,7 +38,13 @@ def main():
     abstract.add_argument("--min-support", type=int, default=2)
     abstract.add_argument("--token", help="filter by context token or inferred category")
     abstract.add_argument("--output", help="new private JSON snapshot including source information")
+    concepts = commands.add_parser("concepts", help="discover proposed concepts with evidence")
+    concepts.add_argument("--min-members", type=int, default=2)
+    concepts.add_argument("--token", help="filter by member, context or proposal ID")
+    propose = commands.add_parser("propose", help="save a private Markdown proposal for review")
+    propose.add_argument("id")
     search = commands.add_parser("recall")
+    search.add_argument("--concept", help="rank memories using a currently supported concept ID")
     search.add_argument("slots", nargs="*")
     search.add_argument("--token")
     search.add_argument("--exact", action="store_true", help="literal matches only")
@@ -70,6 +76,12 @@ def main():
             validate_catalog(args.root)
             reinforce(args.id, args.root)
             print(f"Reinforced {args.id}")
+        elif args.command == "concepts":
+            from ._tools.concept_report import report
+            print(json.dumps(report(args.root, args.min_members, args.token), indent=2))
+        elif args.command == "propose":
+            from ._tools.concept_report import save_proposal
+            print(save_proposal(args.id, args.root))
         elif args.command == "abstract":
             from ._tools.hypotheses import report
             result = report(args.root, args.min_support, args.token)
@@ -93,7 +105,7 @@ def main():
             rows = recall(parse_slots(args.slots), args.token, root_dir=args.root,
                           dimensions=args.dimensions, bins=args.bins,
                           exact=args.exact, limit=args.limit, as_of=args.as_of,
-                          consolidated=not args.no_consolidation)
+                          consolidated=not args.no_consolidation, concept=args.concept)
             print(json.dumps(rows, indent=2, ensure_ascii=False))
     except (ValueError, OSError) as exc:
         parser.error(str(exc))

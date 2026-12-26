@@ -82,10 +82,12 @@ def get_field(root, records, read_token, dimensions, rebuild=False):
 
 
 def recall(slots=None, token=None, *, root_dir=".", dimensions=4096, limit=5,
-           exact=False, bins=None, rebuild=False, as_of=None, consolidated=True):
+           exact=False, bins=None, rebuild=False, as_of=None, consolidated=True, concept=None):
     """Rank named roles and/or a role-independent token. Exact mode skips waves."""
     slots = slots or {}
-    if not (slots or token or rebuild) or limit < 1:
+    if concept and (slots or token or exact or rebuild):
+        raise ValueError("Use --concept alone as the Fourier cue")
+    if not (slots or token or rebuild or concept) or limit < 1:
         raise ValueError("Supply a query and a positive result limit")
     validate_catalog(root_dir)
     records = sorted(load_instances(root_dir), key=lambda r: r["id"])
@@ -98,6 +100,16 @@ def recall(slots=None, token=None, *, root_dir=".", dimensions=4096, limit=5,
         return [dict(row, score=1.0) for row in records
                 if slots.items() <= row["slots"].items()
                 and (not token or token in row["slots"].values())][:limit]
+    query = {f"role:{role}={key}": 1.0 for role, key in slots.items()}
+    if token:
+        query[f"token:{token}"] = 1.0
+    if concept:
+        from .concepts import discover
+        proposal = next((item for item in discover(records) if item["id"] == concept), None)
+        if not proposal:
+            raise ValueError(f"Unknown or unsupported concept: {concept}")
+        # Field.search normalizes by total cue weight, giving a mean member cue.
+        query = {f"role:{proposal['member_role']}={key}": 1.0 for key in proposal["members"]}
     life = state_for(records, root_dir, as_of)
     gains = factors(consolidate(records)) if consolidated else {}
     for row in records:
@@ -105,9 +117,6 @@ def recall(slots=None, token=None, *, root_dir=".", dimensions=4096, limit=5,
         row["consolidated"] = key in gains
         row["strength"] = life[key]["strength"] * gains.get(key, 1.0)
     field = get_field(root_dir, records, read, dimensions, rebuild)
-    query = {f"role:{role}={key}": 1.0 for role, key in slots.items()}
-    if token:
-        query[f"token:{token}"] = 1.0
     if not query or not records:
         return []
     by_id = {row["id"]: row for row in records}

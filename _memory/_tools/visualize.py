@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from _memory._engine.dynamics import state_for
 from _memory._engine.abstraction import derive
+from _memory._engine.concepts import discover
 from functools import lru_cache
 import json
 import shutil
@@ -39,6 +40,12 @@ _DEMO_SLOTS = (
     ("mem_demo_forest", "pt_event_01", {
         "subject": "tk_frog", "action": "tk_sitting", "location": "tk_forest",
     }),
+    ("mem_demo_duck_lake", "pt_event_01", {
+        "subject": "tk_duck", "action": "tk_sitting", "location": "tk_lake",
+    }),
+    ("mem_demo_duck_pond", "pt_event_01", {
+        "subject": "tk_duck", "action": "tk_swimming", "location": "tk_pond",
+    }),
     ("mem_demo_eruption_fire", "pt_causal_01", {
         "cause_entity": "tk_mountain", "cause_action": "tk_erupting",
         "effect_entity": "tk_fire", "effect_action": "tk_spreading",
@@ -56,7 +63,7 @@ def _interleaved(vector) -> list[float]:
 
 def _demo_records(root_dir: str | Path) -> list[dict[str, Any]]:
     rows = []
-    importance = [0.8, 0.1, 0.5, 0.2, 0.7, 0.4, 0.9]
+    importance = [0.8, 0.1, 0.5, 0.2, 0.7, 0.4, 0.6, 0.3, 0.9]
     for i, (memory_id, pattern_id, slots) in enumerate(_DEMO_SLOTS):
         text, _ = reconstruct_memory(pattern_id, slots, root_dir)
         rows.append({"id": memory_id, "text": text, "slots": dict(slots),
@@ -111,6 +118,7 @@ def _render(path, root_dir, dimensions, demo):
         "demo": demo,
         "records": payload_records,
         "abstractions": derive(records, read_token),
+        "concepts": discover(records),
         "cues": {label: _interleaved(phase(label, dimensions)) for label in sorted(cue_labels)},
     }
     data_json = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
@@ -123,6 +131,8 @@ def _render(path, root_dir, dimensions, demo):
     field_js = field_path.read_text(encoding="utf-8")
     dynamics_js = (app_path.parent / "dynamics.js").read_text(encoding="utf-8")
     app_js = "\n".join([dynamics_js,
+                        (app_path.parent / "concepts.js").read_text(encoding="utf-8"),
+                        (app_path.parent / "formation.js").read_text(encoding="utf-8"),
                         (app_path.parent / "abstraction.js").read_text(encoding="utf-8"),
                         (app_path.parent / "evidence.js").read_text(encoding="utf-8"),
                         app_path.read_text(encoding="utf-8")])

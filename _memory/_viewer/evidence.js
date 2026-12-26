@@ -60,5 +60,5 @@ function evidencePanel(data, active, records, toggle, inspect) {
     if(oldFocus) list.find(row=>row.firstChild.dataset.evidence===oldFocus)?.firstChild.focus({preventScroll:true});
   }
   choices.onchange=render;minimum.onchange=render;
-  return {render,reset(){choices.selectedIndex=0;minimum.value="2";}};
+  return {render,reset(){choices.selectedIndex=data.demo ? Math.max(0,rules.findIndex(r=>r.context_token==="tk_frog")) : 0;minimum.value="2";}};
 }

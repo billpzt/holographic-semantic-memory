@@ -69,3 +69,39 @@ It measures interference under load, not natural-language comprehension.
 
 See the [workflow](_memory/_tools/AGENT_WORKFLOW.md) and [schemas](_memory/_factory/).
 The folder-based design draws on [ICM](https://github.com/RinDig/icm-architect).
+
+## Interactive field explorer
+
+Create a self-contained example and open the resulting file in a browser.
+
+```sh
+python -m _memory visualize field-demo.html --demo
+```
+
+For a snapshot of your own saved records, use an ignored location instead.
+
+```sh
+python -m _memory visualize _memory/_agent/field-local.html
+```
+
+The file embeds reconstructed text, IDs, slots, semantic features and phase
+vectors. Keep personal exports private. Demo mode uses the bundled shared
+catalog and skips local agent overrides. No server, external assets or network
+requests are required. Choose a new filename to refresh a snapshot. Existing
+files are protected. Size grows with the number of distinct cues and IDs,
+so consider `--dimensions 512` for smaller experiments.
+
+* Choose a token or a role-specific cue. Compare the two reversed causal
+  events with "Cause entity · fire" and "Effect entity · fire".
+* Toggle events to remove their contribution to the field. Click a row to
+  compare the decoded wave against that event. Drag retained bins down from
+  4,096 to 1,024 to simulate losing the final three quarters of the field.
+* Inspect individual bins for magnitude and phase. The spectrum summarizes
+  peak magnitudes per display column. Muted bins are excluded from scoring.
+
+The map groups retained complex coefficients into up to 32 contiguous sums.
+Each sum weights one plane wave with a fixed direction and spatial frequency.
+Intensity shows squared magnitude, phase shows angle, and interference shows
+the real cross term of the projected decoded and reference waves. Colors are
+relative to the current view. Scores use the ungrouped bins and the same
+correlation as Python. The projection is illustrative, not an optical recording.

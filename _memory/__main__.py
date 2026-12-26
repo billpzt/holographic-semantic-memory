@@ -21,6 +21,10 @@ def main():
     parser.add_argument("--root", default=".", help="directory containing _memory")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("validate")
+    view = commands.add_parser("visualize", help="write an offline, interactive HTML snapshot")
+    view.add_argument("path", help="new .html file (contains the selected data)")
+    view.add_argument("--demo", action="store_true", help="use examples instead of saved events")
+    view.add_argument("--dimensions", type=int, default=4096)
     ingest = commands.add_parser("ingest")
     ingest.add_argument("id")
     ingest.add_argument("pattern")
@@ -36,7 +40,11 @@ def main():
         sub.add_argument("--dimensions", type=int, default=4096)
     args = parser.parse_args()
     try:
-        if args.command == "validate":
+        if args.command == "visualize":
+            from ._tools.visualize import export_html
+            target = export_html(args.path, args.root, args.dimensions, args.demo)
+            print(f"Open {target} in a browser. The file includes the displayed records.")
+        elif args.command == "validate":
             validate_catalog(args.root)
             print(f"Valid catalog and {len(load_instances(args.root))} memories")
         elif args.command == "ingest":

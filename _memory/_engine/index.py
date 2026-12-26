@@ -11,6 +11,8 @@ from pathlib import Path
 import numpy as np
 
 from .fourier import Field
+from .dynamics import state_for
+from .consolidation import consolidate, factors
 from .._tools.instances import load_instances
 from .._tools.reconstruct import load_token, validate_catalog
 
@@ -44,9 +46,13 @@ def features_for(slots, read_token):
 
 
 def get_field(root, records, read_token, dimensions, rebuild=False):
-    rows = [(row["id"], features_for(row["slots"], read_token)) for row in records]
+    rows = []
+    for row in records:
+        cues = features_for(row["slots"], read_token)
+        weight = row.get("strength", 1.0)
+        rows.append((row["id"], {key: value * weight for key, value in cues.items()}))
     # Bump version whenever encoding changes. Hash the features actually indexed.
-    payload = json.dumps([1, dimensions, rows], sort_keys=True).encode()
+    payload = json.dumps([2, dimensions, rows], sort_keys=True).encode()
     digest = hashlib.sha256(payload).hexdigest()
     path = Path(root) / "_memory/_agent/fields/episodic.npz"
     ids = [key for key, _ in rows]
@@ -76,7 +82,7 @@ def get_field(root, records, read_token, dimensions, rebuild=False):
 
 
 def recall(slots=None, token=None, *, root_dir=".", dimensions=4096, limit=5,
-           exact=False, bins=None, rebuild=False):
+           exact=False, bins=None, rebuild=False, as_of=None, consolidated=True):
     """Rank named roles and/or a role-independent token. Exact mode skips waves."""
     slots = slots or {}
     if not (slots or token or rebuild) or limit < 1:
@@ -92,6 +98,12 @@ def recall(slots=None, token=None, *, root_dir=".", dimensions=4096, limit=5,
         return [dict(row, score=1.0) for row in records
                 if slots.items() <= row["slots"].items()
                 and (not token or token in row["slots"].values())][:limit]
+    life = state_for(records, root_dir, as_of)
+    gains = factors(consolidate(records)) if consolidated else {}
+    for row in records:
+        key = row["id"]
+        row["consolidated"] = key in gains
+        row["strength"] = life[key]["strength"] * gains.get(key, 1.0)
     field = get_field(root_dir, records, read, dimensions, rebuild)
     query = {f"role:{role}={key}": 1.0 for role, key in slots.items()}
     if token:

@@ -11,7 +11,7 @@
   // Mirrors _engine/fourier.py: field += event_phase * weighted cue phases;
   // decoded = field * conj(query phase), and score is the real correlation
   // divided by retained bins and total absolute query weight.
-  function computeField(data, activeIds, cue, bins) {
+  function computeField(data, activeIds, cue, bins, weights = {}) {
     if (!data || !Number.isInteger(data.dimensions) || data.dimensions < 1) {
       throw new Error("data.dimensions must be a positive integer");
     }
@@ -31,7 +31,7 @@
       if (!activeIds.has(record.id)) continue;
       interleavedLength(record.vector, d, "record vector");
       for (const label of Object.keys(record.features || {})) {
-        const weight = Number(record.features[label]);
+        const weight = Number(record.features[label]) * (weights[record.id] ?? 1);
         if (!Number.isFinite(weight)) throw new Error("feature weights must be finite");
         const phase = data.cues[label];
         if (!phase) throw new Error("missing cue phase: " + label);

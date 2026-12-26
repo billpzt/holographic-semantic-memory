@@ -69,3 +69,21 @@ class RecallTests(unittest.TestCase):
         frog.write_text(frog.read_text(encoding="utf8").replace("weight: 0.5", "weight: 0.1"),
                         encoding="utf8")
         self.assertGreater(first - self.query(token="tk_green")[0]["score"], 0.3)
+
+    def test_strength_changes_cached_field_without_changing_exact_evidence(self):
+        from _memory._engine.dynamics import reinforce
+        record = save_instance("mem_a", "pt_event_01", self.slots, self.root,
+                               {"timestamp": "2025-01-01T00:00:00Z"})
+        query = {"token": "tk_frog", "as_of": "2025-01-31"}
+        initial, = self.query(**query)
+        self.assertEqual(initial["strength"], 0.5)
+        reinforce("mem_a", self.root, "2025-01-31")
+        boosted, = self.query(**query)
+        self.assertAlmostEqual(boosted["score"], 2 * initial["score"])
+        self.assertEqual(boosted["strength"], 1)
+        exact, = self.query(exact=True, token="tk_frog")
+        self.assertEqual(exact, dict(record, score=1))
+        save_instance("mem_b", "pt_event_01", dict(self.slots, descriptor_1="tk_green"),
+                      self.root, {"timestamp": "2025-01-31T12:00:00Z"})
+        self.assertTrue(all(r["strength"] == 1.25 for r in self.query(**query)))
+        self.assertTrue(all(r["strength"] == 1 for r in self.query(**query, consolidated=False)))

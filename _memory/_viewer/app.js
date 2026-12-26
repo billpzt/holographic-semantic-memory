@@ -6,7 +6,49 @@
   const active = new Set(), d = data.dimensions;
   const cue = $("cue"), bins = $("bins"), cursor = $("cursor");
   const modes = document.querySelectorAll("[data-mode]");
-  let mode, selected, full, result, frame;
+  let mode, selected, full, result, frame, simulation;
+  const day = $("day"), boosts = [];
+  function trajectory() {
+    const canvas = $("trajectory"), ratio = window.devicePixelRatio || 1;
+    const w = canvas.width = Math.round(canvas.clientWidth * ratio);
+    const h = canvas.height = Math.round(canvas.clientHeight * ratio);
+    const ctx = canvas.getContext("2d"), one = new Set([selected]);
+    const events = boosts.filter(b => b.id === selected);
+    const sample = {records: [records.get(selected)]};
+    const gain = $("consolidated").checked && simulation.groups.some(g=>g.ids.includes(selected)) ? 1.25 : 1;
+    const values = Array.from({length:181}, (_,t)=>
+      gain * simulateDynamics(sample, one, t, events, false).weights[selected]);
+    const max = Math.max(1,...values);
+    const x = i => i*(w-8)/180+4, y = v => h-5-(h-12)*v/max;
+    ctx.beginPath();
+    values.forEach((v,i)=>ctx.lineTo(x(i),y(v)));
+    ctx.strokeStyle="#62dece"; ctx.lineWidth=ratio*1.7; ctx.stroke();
+    ctx.lineTo(x(180),h); ctx.lineTo(x(0),h); ctx.fillStyle="#47dfd31a";ctx.fill();
+    ctx.fillStyle="#ffcc80";
+    for (const b of events) ctx.fillRect(x(b.day)-1,0,2,h);
+    ctx.fillStyle="#e4fbff"; ctx.fillRect(x(+day.value),0,ratio,h);
+    ctx.beginPath();ctx.arc(x(+day.value),y(values[+day.value]),3*ratio,0,Math.PI*2);ctx.fill();
+  }
+  function showLife(r) {
+    const t = +day.value;
+    $("elapsed").textContent = "Day " + t;
+    $("advance").disabled = t === 180;
+    $("weight").textContent = simulation.weights[r.id].toFixed(3) + "×";
+    $("target").textContent = $("target").title = r.text;
+    const count = r.life.boosts + boosts.filter(b=>b.id===r.id && b.day<=t).length;
+    $("life").textContent = r.life.halfLife.toFixed(1) + " d half-life · " + count + " boosts";
+    $("gain").textContent = $("consolidated").checked ? "+25%" : "Off";
+    const box = $("groups");
+    box.replaceChildren();
+    if (!simulation.groups.length) box.textContent="No active memories share two recorded roles within one pattern.";
+    for (const group of simulation.groups) {
+      const item = document.createElement("p"), support = document.createElement("small");
+      item.textContent = Object.entries(group.slots).map(([k,v])=>label(k)+" = "+label(v)).join(" · ");
+      support.textContent = group.support+" memories · "+group.ids.join(", ");
+      item.append(support);box.append(item);
+    }
+    trajectory();
+  }
   const label = s => s.replace(/^tk_/, "").replaceAll("_", " ");
   $("dataset").textContent = data.demo ? "DEMO DATA" : "LOCAL SNAPSHOT";
   bins.max = cursor.max = d;
@@ -23,7 +65,7 @@
   for (const r of data.records) {
     const row = document.createElement("div");
     row.className = "row";
-    row.innerHTML = '<input type="checkbox"><button><span class="line"><span class="name"></span><span class="score"></span></span><div class="track"><div class="bar"></div></div></button>';
+    row.innerHTML = '<input type="checkbox"><button><span class="line"><span class="name"></span><span class="score"></span></span><span class="amp"></span><div class="track"><div class="bar"></div></div></button>';
     const check = row.firstChild, btn = row.lastChild;
     check.setAttribute("aria-label", "Include " + r.id);
     row.querySelector(".name").textContent = r.text;
@@ -80,12 +122,16 @@
     p.className = "small";
     p.textContent = Object.entries(r.slots).map(([k,v]) => label(k)+" = "+label(v)).join("   ·   ");
     $("detail").replaceChildren(title,p);
+    showLife(r);
     paint();
   }
   function update(recompute) {
     const n = +bins.value;
-    if (recompute) full = computeField(data, active, cue.value, d);
-    result = n === d ? full : computeField(data, active, cue.value, n);
+    if (recompute) {
+      simulation = simulateDynamics(data, active, +day.value, boosts, $("consolidated").checked);
+      full = computeField(data, active, cue.value, d, simulation.weights);
+    }
+    result = n === d ? full : computeField(data, active, cue.value, n, simulation.weights);
     if (!active.has(selected)) selected = result.scores[0].id;
     $("count").textContent = n.toLocaleString("en-US")+" / "+d.toLocaleString("en-US")+"  ·  "+(100*n/d).toFixed(n<d/100 ? 2 : 0)+"%";
     $("active").textContent = active.size+" of "+records.size+" active";
@@ -98,6 +144,8 @@
       row.firstChild.disabled = active.size === 1 && active.has(id);
       row.lastChild.disabled = !active.has(id);
       row.querySelector(".score").textContent = score == null ? "Off" : score.toFixed(3);
+      row.querySelector(".amp").textContent = active.has(id) ?
+        "Strength " + simulation.weights[id].toFixed(3) + "×" : "";
       const bar = row.querySelector(".bar");
       bar.style.width = 100*Math.abs(score || 0)/peak+"%";
       bar.style.background = score<0 ? "#b491f7" : "var(--mint)";
@@ -107,11 +155,16 @@
     display();
   }
   function reset() {
+    day.value=0; boosts.length=0; $("consolidated").checked=true;
     records.forEach(r=>active.add(r.id));
     cue.value = data.cues["token:tk_water"] ? "token:tk_water" : cue.options[0].value;
     bins.value=d; cursor.value=1; selected=null; mode="intensity"; update(true);
   }
   modes.forEach(b=>b.onclick=()=>{mode=b.dataset.mode;display();});
+  day.oninput=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>update(true));};
+  $("advance").onclick=()=>{day.value=Math.min(180,+day.value+30);update(true);};
+  $("boost").onclick=()=>{boosts.push({id:selected,day:+day.value});update(true);};
+  $("consolidated").onchange=()=>update(true);
   $("reset").onclick=reset;
   cue.onchange=()=>{selected=null;mode="interference";update(true);};
   bins.oninput=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>update(false));};
@@ -121,5 +174,6 @@
     plot();
   };
   reset();
+  new ResizeObserver(trajectory).observe($("trajectory"));
   new ResizeObserver(paint).observe($("map"));
 })();

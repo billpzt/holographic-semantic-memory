@@ -55,11 +55,50 @@ summary{cursor:pointer;padding:5px 0}
 details p{margin-top:9px}
 @media(max-width:920px){.layout{grid-template-columns:1fr}#list{max-height:none}}
 @media(max-width:570px){.pad{padding:15px}.brand{font-size:13px;gap:7px}header>div{height:64px}#dataset{font-size:10px}.toolbar,.metrics{flex-direction:column;align-items:start;gap:7px}.legend{padding:11px 14px;font-size:11px}#gradient{width:48px}#map{height:275px}nav{width:100%}nav button{flex:1;padding:7px 4px}.intro{margin:18px 0}#reset{padding:7px 11px}}
+#simulation{display:grid;grid-template-columns:1fr 1.18fr 1fr;margin-bottom:20px}
+#simulation>div{min-width:0;padding:17px 21px}
+#simulation>div+div{border-left:1px solid var(--edge)}
+#simulation button{background:#1b3444;color:var(--mint);padding:6px 11px;border-radius:7px;font-weight:600;font-size:13px}
+#simulation button:hover{background:#285064}
+#simulation button:disabled{opacity:.42;cursor:default}
+#simulation .line{gap:6px;flex-wrap:wrap}
+#day{margin:17px 0 2px}
+#trajectory{display:block;width:100%;height:61px;margin:6px 0}
+#target{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:3px 0 7px}
+#weight{font:600 18px var(--mono);color:var(--mint)}
+#groups{overflow-wrap:anywhere;font-size:14px;margin-top:9px;max-height:100px;overflow:auto}
+#groups p{margin:4px 0}
+#groups small{display:block}
+#simulation label{font-weight:600}
+#simulation input[type=checkbox]{width:16px;height:16px;vertical-align:middle;margin-right:6px}
+#simulation .small{font-size:12px}
+.amp{display:block;font:12px var(--mono);color:var(--dim);margin-top:5px}
+#list{max-height:540px}
+@media(max-width:990px){#simulation{grid-template-columns:1fr 1fr}#simulation>div:last-child{grid-column:1/-1;border-top:1px solid var(--edge);border-left:0}}
+@media(max-width:640px){#simulation{display:block}#simulation>div+div{border-left:0;border-top:1px solid var(--edge)}#simulation>div{padding:14px}}
 </style></head>
 <body><header><div>
 <div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><ellipse cx="20" cy="20" rx="18" ry="7"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(60 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(120 20 20)"/><circle cx="20" cy="20" r="2" fill="currentColor"/></svg>Holographic Semantic Memory</div>
 <span id="dataset"></span></div></header>
 <main><div class="line intro"><h1>Field explorer</h1><button id="reset">↺ Reset</button></div>
+<section id="simulation" aria-label="Memory simulation">
+<div>
+<div class="line"><label for="day">Time since snapshot</label><output for="day" id="elapsed"></output></div>
+<input type="range" id="day" min="0" max="180" value="0">
+<div class="line small"><span>Today</span><span>90 days</span><span>180 days</span></div>
+<div class="line" style="margin-top:13px"><button id="advance">+30 days</button><span class="small">Simulation only</span></div>
+</div>
+<div>
+<div class="line"><strong>Selected strength</strong><output id="weight"></output></div>
+<div id="target"></div>
+<canvas id="trajectory" role="img" aria-label="Selected memory strength over 180 days"></canvas>
+<div class="line"><span class="small" id="life"></span><button id="boost">Reinforce +0.5</button></div>
+</div>
+<div>
+<div class="line"><label><input type="checkbox" id="consolidated" checked>Consolidation</label><output id="gain"></output></div>
+<div id="groups"></div>
+</div>
+</section>
 <div class="layout"><section>
 <div class="pad line toolbar"><h2>Wave field</h2><nav aria-label="Field display"><button data-mode="intensity">Intensity</button><button data-mode="phase">Phase</button><button data-mode="interference">Interference</button></nav></div>
 <canvas id="map" role="img" aria-label="Plane wave projection"></canvas>
@@ -79,6 +118,8 @@ details p{margin-top:9px}
 <div id="list"></div>
 </div><div id="detail" aria-live="polite"></div></aside></div>
 <details><summary>How to read the field and scores</summary>
+<p>Move the timeline to simulate up to 180 days of exponential decay. Select a ranked memory and reinforce it at the displayed day. A boost adds 0.5 before consolidation, up to 3. The graph shows its projected strength and any scheduled boosts. Rewinding keeps future boosts. Reset clears all simulated changes.</p>
+<p>When two or more active memories share at least two recorded roles in one pattern, consolidation increases each supporting memory’s amplitude by 25% once. This is a retrieval heuristic. It never adds new observations. The selected strength differs from the cue-specific score.</p>
 <p>Each active memory binds its ID wave to its weighted cues. Their sum forms the complex field. Intensity and phase show a two-dimensional projection using up to 32 grouped plane waves of that field. Interference compares the cue-decoded wave with the selected memory’s ID. The image is a projection with relative colors. The spectrum below it measures the actual Fourier coefficients.</p>
 <p>Scores use the retained bins directly. A higher signed correlation means a closer match, not a probability. Related concepts can score highly without being recorded facts. Try retaining only a few bins to see noise change the ranking. The checkboxes and sliders only affect this page.</p>
 </details></main>

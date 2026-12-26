@@ -30,11 +30,17 @@ def main():
     ingest.add_argument("pattern")
     ingest.add_argument("slots", nargs="+")
     ingest.add_argument("--source", default="manual")
+    ingest.add_argument("--importance", type=float, default=0.5)
+    boost = commands.add_parser("reinforce", help="record a deliberate reinforcement today")
+    boost.add_argument("id")
+    commands.add_parser("consolidate", help="show the recurring patterns used by recall")
     search = commands.add_parser("recall")
     search.add_argument("slots", nargs="*")
     search.add_argument("--token")
     search.add_argument("--exact", action="store_true", help="literal matches only")
     search.add_argument("--limit", type=int, default=5)
+    search.add_argument("--no-consolidation", action="store_true")
+    search.add_argument("--as-of", help="evaluate weights on a UTC date (YYYY-MM-DD)")
     search.add_argument("--bins", type=int)
     for sub in (search, commands.add_parser("rebuild")):
         sub.add_argument("--dimensions", type=int, default=4096)
@@ -46,21 +52,34 @@ def main():
             print(f"Open {target} in a browser. The file includes the displayed records.")
         elif args.command == "validate":
             validate_catalog(args.root)
-            print(f"Valid catalog and {len(load_instances(args.root))} memories")
+            from ._engine.dynamics import state_for
+            records = load_instances(args.root)
+            state_for(records, args.root)
+            print(f"Valid catalog and {len(records)} memories")
         elif args.command == "ingest":
             validate_catalog(args.root)
             save_instance(args.id, args.pattern, parse_slots(args.slots), args.root,
-                          metadata={"source": args.source})
+                          metadata={"source": args.source, "importance": args.importance})
             print(f"Saved {args.id}")
+        elif args.command == "reinforce":
+            from ._engine.dynamics import reinforce
+            validate_catalog(args.root)
+            reinforce(args.id, args.root)
+            print(f"Reinforced {args.id}")
+        elif args.command == "consolidate":
+            from ._engine.consolidation import consolidate
+            validate_catalog(args.root)
+            print(json.dumps(consolidate(load_instances(args.root)), indent=2))
         elif args.command == "rebuild":
             recall(root_dir=args.root, dimensions=args.dimensions, rebuild=True)
             print("Rebuilt episodic field")
         else:
-            if args.exact and args.bins is not None:
-                raise ValueError("--bins only applies to Fourier recall")
+            if args.exact and (args.bins is not None or args.as_of or args.no_consolidation):
+                raise ValueError("Bin and memory weighting options only apply to Fourier recall")
             rows = recall(parse_slots(args.slots), args.token, root_dir=args.root,
                           dimensions=args.dimensions, bins=args.bins,
-                          exact=args.exact, limit=args.limit)
+                          exact=args.exact, limit=args.limit, as_of=args.as_of,
+                          consolidated=not args.no_consolidation)
             print(json.dumps(rows, indent=2, ensure_ascii=False))
     except (ValueError, OSError) as exc:
         parser.error(str(exc))

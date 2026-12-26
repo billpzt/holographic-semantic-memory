@@ -49,7 +49,7 @@ see the difference. Use `python -m _memory --root PATH ...` for another catalog.
 **Scores are rankings, not probabilities.** A query can return unrelated
 candidates even if nothing matches. Use `--exact` for strict conjunctions and
 verify named slots before acting. There is no learned language model here.
-Use canonical token IDs, not aliases. Metadata does not affect ranking.
+Use canonical token IDs, not aliases. Age and importance affect Fourier amplitude. Exact matches stay unweighted.
 
 The private NPZ cache is rebuilt on changes to indexed features, IDs or width.
 It can be deleted and regenerated from Markdown. Both contain private data.
@@ -105,3 +105,44 @@ Intensity shows squared magnitude, phase shows angle, and interference shows
 the real cross term of the projected decoded and reference waves. Colors are
 relative to the current view. Scores use the ungrouped bins and the same
 correlation as Python. The projection is illustrative, not an optical recording.
+
+## Memory over time
+
+Fourier recall weights each event before adding it to the field. The defaults
+are experimental design choices. They have not been calibrated on human memory.
+
+* **Decay.** A new event starts at strength 1. Each elapsed UTC day multiplies
+  it by `2 ** (-1 / half_life)`. Half-life in days is `30 * (0.5 + importance)`,
+  ranging from 15 to 45 days. Importance defaults to 0.5. The numerical floor
+  is 1e-8. Age never deletes an event or changes exact recall.
+* **Reinforcement.** Each explicit reinforcement adds 0.5 to the decayed
+  strength, capped at 3 before consolidation. A separate JSON event under
+  `_memory/_agent/reinforcements/` identifies the instance and its original
+  creation timestamp. Back up these files with your instances. Repeated
+  searches never trigger reinforcement.
+* **Consolidation.** Two distinct records from one pattern that share at
+  least two literal role/value pairs form a group. The engine merges pairs
+  supported by exactly the same IDs and applies a single 1.25 multiplier per
+  supported memory. Groups are derived at recall time and reversible. They
+  are hypotheses supported by the listed IDs, not additional observations.
+  Duplicating a record under a different ID counts as another observation.
+
+```sh
+python -m _memory ingest mem_002 pt_event_01 subject=tk_frog action=tk_sitting location=tk_pond descriptor_1=tk_green --importance 0.8
+python -m _memory reinforce mem_002
+python -m _memory consolidate
+python -m _memory recall --token tk_water
+python -m _memory recall --token tk_water --no-consolidation
+```
+
+Use `recall --as-of YYYY-MM-DD` to evaluate weights on a different date.
+This uses the current catalog and current set of records, including any
+created later with age clamped to zero. Later boosts are excluded. This is
+a weight simulation, not a historical restore.
+
+In the explorer, pick a memory, advance 30 days and reinforce it. Rewind to
+see its earlier strength. The chart covers 180 days from export. Gold lines
+mark simulated boosts. Switch consolidation off or uncheck a supporting
+memory to compare the ranking. Reset discards simulated changes. Personal
+snapshots include strength, age in days, half-life and reinforcement count,
+but omit source metadata and the event log. Only the CLI saves boosts.

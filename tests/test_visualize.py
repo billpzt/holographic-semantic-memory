@@ -72,16 +72,25 @@ class VisualizeExportTests(unittest.TestCase):
         check = """
         require(process.argv[1]);
         const data = JSON.parse(require('fs').readFileSync(0,'utf8'));
-        const ids = new Set(data.records.slice(1).map(r => r.id));
-        const result = computeField(data, ids, 'token:tk_water', 17);
+        const simulate = require(process.argv[2]);
+        const ids = new Set(data.records.slice(0,-1).map(r => r.id));
+        const boosts = [{id:data.records[0].id,day:12}];
+        const {weights} = simulate(data, ids, 30, boosts, true);
+        const result = computeField(data, ids, 'token:tk_water', 17, weights);
         if (result.wave.slice(34).some(Boolean)) throw Error('Truncated bins must be zero');
         console.log(JSON.stringify(result.scores));
         """
-        output = subprocess.run(["node", "-e", check, str(js)], check=True,
+        output = subprocess.run(["node", "-e", check, str(js), str(js.with_name("dynamics.js"))], check=True,
                                 input=json.dumps(data), capture_output=True, text=True)
         field = Field(64)
-        for row in data["records"][1:]:
-            field.add(row["id"], row["features"])
+        for i, row in enumerate(data["records"][:-1]):
+            half = row["life"]["halfLife"]
+            weight = 2 ** (-30 / half)
+            if i == 0:
+                weight += 0.5 * 2 ** (-18 / half)
+            if row["pattern"] == "pt_event_01":
+                weight *= 1.25
+            field.add(row["id"], {k: v * weight for k, v in row["features"].items()})
         expected = field.search({"token:tk_water": 1}, bins=17)
         actual = json.loads(output.stdout)
         self.assertEqual([r["id"] for r in actual], [key for key, _ in expected])

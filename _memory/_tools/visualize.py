@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
+from _memory._engine.dynamics import state_for
 from functools import lru_cache
 import json
 import shutil
@@ -27,8 +29,8 @@ _DEMO_SLOTS = (
     ("mem_demo_amphibian", "pt_identity_01", {
         "entity": "tk_frog", "primary_descriptor": "tk_green", "category": "tk_amphibian",
     }),
-    ("mem_demo_shared_green", "pt_comparison_01", {
-        "entity_a": "tk_frog", "entity_b": "tk_mountain", "shared_trait": "tk_green",
+    ("mem_demo_pond", "pt_event_01", {
+        "subject": "tk_frog", "action": "tk_sitting", "location": "tk_pond",
     }),
     ("mem_demo_eruption_fire", "pt_causal_01", {
         "cause_entity": "tk_mountain", "cause_action": "tk_erupting",
@@ -47,9 +49,12 @@ def _interleaved(vector) -> list[float]:
 
 def _demo_records(root_dir: str | Path) -> list[dict[str, Any]]:
     rows = []
-    for memory_id, pattern_id, slots in _DEMO_SLOTS:
+    importance = [0.8, 0.1, 0.5, 0.2, 0.9]
+    for i, (memory_id, pattern_id, slots) in enumerate(_DEMO_SLOTS):
         text, _ = reconstruct_memory(pattern_id, slots, root_dir)
-        rows.append({"id": memory_id, "text": text, "slots": dict(slots)})
+        rows.append({"id": memory_id, "text": text, "slots": dict(slots),
+                     "source_pattern": pattern_id,
+                     "metadata": {"timestamp": "2026-01-01T00:00:00Z", "importance": importance[i]}})
     return rows
 
 
@@ -77,6 +82,8 @@ def _render(path, root_dir, dimensions, demo):
         raise ValueError("No memory instances found; add records or export with --demo")
 
     read_token = lru_cache(None)(lambda token_id: load_token(token_id, root_dir))
+    day = "2026-01-01" if demo else datetime.now(timezone.utc).date().isoformat()
+    states = state_for(records, root_dir, day)
     payload_records = []
     cue_labels: set[str] = set()
     for row in records:
@@ -86,6 +93,8 @@ def _render(path, root_dir, dimensions, demo):
             "id": row["id"],
             "text": row["text"],
             "slots": row["slots"],
+            "pattern": row["source_pattern"],
+            "life": states[row["id"]],
             "features": features,
             "vector": _interleaved(phase(f"event:{row['id']}", dimensions)),
         })
@@ -104,7 +113,8 @@ def _render(path, root_dir, dimensions, demo):
     app_path = root / "_memory" / "_viewer" / "app.js"
     template = template_path.read_text(encoding="utf-8")
     field_js = field_path.read_text(encoding="utf-8")
-    app_js = app_path.read_text(encoding="utf-8")
+    dynamics_js = (app_path.parent / "dynamics.js").read_text(encoding="utf-8")
+    app_js = dynamics_js + "\n" + app_path.read_text(encoding="utf-8")
     if template.count("__HSM_DATA__") != 1 or template.count("/*__HSM_JS__*/") != 1:
         raise ValueError(f"Viewer template must contain exactly one data and JavaScript placeholder: {template_path}")
     rendered = template.replace("/*__HSM_JS__*/", field_js + "\n" + app_js).replace("__HSM_DATA__", data_json)

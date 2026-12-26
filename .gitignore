@@ -1,0 +1,5 @@
+_memory/_agent/
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/

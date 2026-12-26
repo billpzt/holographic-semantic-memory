@@ -4,11 +4,11 @@ type: identity_pattern
 description: "Defines an entity by its core category and descriptive attributes, without implying action."
 slots:
   - name: entity
-    requires_token: tk_frog
+    requires_token: tk_entity
   - name: primary_descriptor
-    requires_token: tk_green
+    requires_token: tk_attribute
   - name: category
-    requires_token: tk_living_being
+    requires_token: tk_entity
 template: "The {entity} is a {primary_descriptor} {category}."
 ---
 # Identity Pattern: Core Definition

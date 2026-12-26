@@ -1,6 +1,8 @@
 (function (root) {
   "use strict";
 
+  const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+
   function simulateDynamics(data, activeIds, day, boosts, consolidated) {
     const active = activeIds instanceof Set ? activeIds : new Set(activeIds || []);
     const events = Array.isArray(boosts) ? boosts : [];
@@ -33,7 +35,7 @@
     for (const [pattern, rows] of byPattern) {
       const supports = new Map();
       for (const record of rows) {
-        const facts = Object.entries(record.slots || {}).sort(([a], [b]) => a.localeCompare(b));
+        const facts = Object.entries(record.slots || {}).sort(([a], [b]) => compare(a,b));
         for (let i = 0; i < facts.length; i++) for (let j = i + 1; j < facts.length; j++) {
           const pair = JSON.stringify([facts[i], facts[j]]);
           if (!supports.has(pair)) supports.set(pair, new Set());
@@ -51,10 +53,11 @@
     }
     const groups = [...pairs.values()].map(group => ({
       pattern: group.pattern,
-      slots: Object.fromEntries(Object.entries(group.slots).sort(([a], [b]) => a.localeCompare(b))),
+      slots: Object.fromEntries(Object.entries(group.slots).sort(([a], [b]) => compare(a,b))),
       ids: group.ids,
       support: group.ids.length
-    })).sort((a, b) => a.pattern.localeCompare(b.pattern) || a.ids.join("\u0000").localeCompare(b.ids.join("\u0000")) || JSON.stringify(a.slots).localeCompare(JSON.stringify(b.slots)));
+    })).sort((a, b) => compare(a.pattern, b.pattern) ||
+        compare(a.ids.join("\u0000"), b.ids.join("\u0000")));
 
     if (consolidated) {
       const supported = new Set(groups.flatMap(group => group.ids));

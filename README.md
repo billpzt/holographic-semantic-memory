@@ -221,3 +221,34 @@ existing snapshot. Saved proposals never enter the token catalog or feed
 back into inference. Discovery and recall always recheck current observations.
 A proposal groups observed behavior and can be coincidental. It does not
 establish an inherent property of a member.
+
+## Autonomous concept evaluation
+
+Run `python -m _memory evaluate` for a concise JSON report. Filter with
+`--decision retain`, `--decision monitor`, `--decision review` or
+`--token tk_frog`. The full concepts report and newly saved proposals
+include the same scores alongside the evidence. Filtering happens after
+evaluation so hiding peers never makes a proposal appear less redundant.
+
+The offline explorer recalculates the recommendation when evidence changes.
+In **New concepts**, remove one frog sitting record. Held-out recovery falls
+from 50% to 40%. Rehearsal and elapsed time do not change these counts.
+
+* **Novelty** is selectivity within a pattern and ordered role pair. Subtract
+  the fraction of distinct eligible tokens belonging to the group from one.
+  Eligible records have both roles. This cannot measure novelty outside the catalog.
+* **Adjusted p** uses a one-sided hypergeometric overlap test on distinct
+  members of the two contexts, assuming independent uniform sets with fixed
+  sizes. Apply Bonferroni correction across all observed context pairs for
+  those roles in that pattern. This is an exploratory screen. Source bias,
+  dependence and searching across patterns can invalidate wider conclusions.
+* **Held-out recovery** counts supporting records whose member/context link
+  remains observed after withholding that record, divided by support.
+  Duplicate observations can inflate recovery. Future prediction is untested.
+* **Redundancy** is the largest member-set Jaccard similarity to another
+  proposal for the same pattern and roles. The report names the closest peer.
+
+The experimental policy recommends review at redundancy of 80% or more.
+Otherwise it recommends retention at novelty >= 20%, adjusted p <= 0.05
+and recovery >= 50%. Remaining concepts are monitored. No recommendation
+automatically saves, deletes, promotes or changes a memory.

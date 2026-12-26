@@ -9,6 +9,7 @@ from typing import Any
 import yaml
 
 from .._engine.concepts import discover
+from .._engine.evaluation import evaluate
 from .instances import load_instances
 from .reconstruct import validate_catalog
 
@@ -29,17 +30,22 @@ def report(root_dir: str | Path = ".", min_members: int = 2, token: str | None =
     validate_catalog(root_dir)
     rows = load_instances(root_dir)
     by_id = {row["id"]: row for row in rows}
-    candidates = discover(rows, min_members=min_members)
+    if type(min_members) is not int or min_members < 2:
+        raise ValueError("min_members must be an integer of at least 2")
+    candidates = discover(rows)
+    evaluations = evaluate(candidates)
     if token is not None and not isinstance(token, str):
         raise ValueError("token must be a string or None")
 
     result = []
     for candidate in candidates:
+        if len(candidate["members"]) < min_members:
+            continue
         if token is not None and token not in {
             candidate["id"], *candidate["members"], *candidate["contexts"]
         }:
             continue
-        enriched = dict(candidate)
+        enriched = dict(candidate, evaluation=evaluations[candidate["id"]])
         evidence = []
         for item in candidate["evidence"]:
             row = by_id[item["id"]]

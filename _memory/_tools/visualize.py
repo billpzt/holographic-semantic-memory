@@ -132,6 +132,7 @@ def _render(path, root_dir, dimensions, demo):
     dynamics_js = (app_path.parent / "dynamics.js").read_text(encoding="utf-8")
     app_js = "\n".join([dynamics_js,
                         (app_path.parent / "concepts.js").read_text(encoding="utf-8"),
+                        (app_path.parent / "evaluation.js").read_text(encoding="utf-8"),
                         (app_path.parent / "formation.js").read_text(encoding="utf-8"),
                         (app_path.parent / "abstraction.js").read_text(encoding="utf-8"),
                         (app_path.parent / "evidence.js").read_text(encoding="utf-8"),

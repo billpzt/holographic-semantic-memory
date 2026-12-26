@@ -41,6 +41,9 @@ def main():
     concepts = commands.add_parser("concepts", help="discover proposed concepts with evidence")
     concepts.add_argument("--min-members", type=int, default=2)
     concepts.add_argument("--token", help="filter by member, context or proposal ID")
+    evaluate = commands.add_parser("evaluate", help="score current concepts without saving them")
+    evaluate.add_argument("--token", help="filter by member, context or concept ID")
+    evaluate.add_argument("--decision", choices=("retain", "monitor", "review"))
     propose = commands.add_parser("propose", help="save a private Markdown proposal for review")
     propose.add_argument("id")
     search = commands.add_parser("recall")
@@ -76,6 +79,12 @@ def main():
             validate_catalog(args.root)
             reinforce(args.id, args.root)
             print(f"Reinforced {args.id}")
+        elif args.command == "evaluate":
+            from ._tools.concept_report import report
+            scores = [dict(id=c["id"], label=c["label"], **c["evaluation"])
+                      for c in report(args.root, token=args.token)
+                      if not args.decision or args.decision == c["evaluation"]["decision"]]
+            print(json.dumps(scores, indent=2))
         elif args.command == "concepts":
             from ._tools.concept_report import report
             print(json.dumps(report(args.root, args.min_members, args.token), indent=2))

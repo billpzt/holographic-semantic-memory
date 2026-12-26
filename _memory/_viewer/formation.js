@@ -35,7 +35,9 @@ function formationPanel(data, active, records, toggle, inspect, cue, refresh) {
   let current, filter;
   function render() {
     const p = choices[select.selectedIndex];
-    current = activeConcepts([p],active)[0];
+    const candidates = activeConcepts(choices,active);
+    current = candidates.find(item=>item.id===p.id);
+    renderEvaluation(current,candidates);
     const supported = !!current;
     const included = p.evidence.filter(e=>active.has(e.id));
     const members = new Set(included.filter(e=>e.member && p.contexts.includes(e.context)).map(e=>e.member));

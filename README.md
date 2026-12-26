@@ -146,3 +146,42 @@ mark simulated boosts. Switch consolidation off or uncheck a supporting
 memory to compare the ranking. Reset discards simulated changes. Personal
 snapshots include strength, age in days, half-life and reinforcement count,
 but omit source metadata and the event log. Only the CLI saves boosts.
+
+## Semantic abstraction and evidence
+
+Run `python -m _memory visualize evidence.html --demo` to explore seven
+example records without adding them to your catalog. Of four frog sightings,
+two are in a pond, one is in a lake and one is in a forest. The first three
+support a shared category, water body. The forest remains visible alongside
+the supporting records. Uncheck the lake. The hypothesis loses support
+because only one distinct kind of water body remains. Select a record to
+inspect the matching category cue in the interference view.
+
+For your own records, use the following commands from the project root.
+
+```sh
+python -m _memory abstract
+python -m _memory abstract --token tk_frog --min-support 3
+python -m _memory abstract --output _memory/_agent/evidence.json
+```
+
+Each hypothesis fixes one observed role and token in one pattern, then
+generalizes a different role through explicit `is_a` links. At least two
+different descendant tokens and two distinct supporting memory IDs are
+required. Generic entity, location, action, attribute and living-being
+categories are skipped. The optional token filter matches the fixed token
+or inferred category. A stable hypothesis ID depends on the pattern, roles
+and tokens. Evidence can change without changing that ID.
+
+* Support counts records whose target equals or descends from the category.
+  Every supporting record includes a shortest type path.
+* Coverage divides support by the number of records with a known target.
+  Other recorded values count in the denominator. Missing values are listed
+  separately. Coverage describes this sample, not a calibrated probability.
+* The CLI report includes IDs, role assignments, current reconstructions,
+  source labels and timestamps. Keep snapshots private. Choose a new filename
+  to export again. The browser omits source labels and timestamps.
+* Inference runs on demand. Hypotheses never become observations, influence
+  their own evidence, or change the original records. Multiple IDs from a
+  single source can represent correlated evidence. Reinforcement, simulated
+  time and Fourier noise affect retrieval, never the evidence count.

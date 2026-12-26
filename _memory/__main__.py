@@ -34,6 +34,10 @@ def main():
     boost = commands.add_parser("reinforce", help="record a deliberate reinforcement today")
     boost.add_argument("id")
     commands.add_parser("consolidate", help="show the recurring patterns used by recall")
+    abstract = commands.add_parser("abstract", help="derive category patterns with cited evidence")
+    abstract.add_argument("--min-support", type=int, default=2)
+    abstract.add_argument("--token", help="filter by context token or inferred category")
+    abstract.add_argument("--output", help="new private JSON snapshot including source information")
     search = commands.add_parser("recall")
     search.add_argument("slots", nargs="*")
     search.add_argument("--token")
@@ -66,6 +70,16 @@ def main():
             validate_catalog(args.root)
             reinforce(args.id, args.root)
             print(f"Reinforced {args.id}")
+        elif args.command == "abstract":
+            from ._tools.hypotheses import report
+            result = report(args.root, args.min_support, args.token)
+            text = json.dumps(result, ensure_ascii=not args.output, indent=2)
+            if args.output:
+                with open(args.output, "x", encoding="utf-8") as out:
+                    out.write(text + "\n")
+                print(f"Saved {len(result)} hypotheses and source details to {args.output}")
+            else:
+                print(text)
         elif args.command == "consolidate":
             from ._engine.consolidation import consolidate
             validate_catalog(args.root)

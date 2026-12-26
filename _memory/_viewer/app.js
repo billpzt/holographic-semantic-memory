@@ -61,6 +61,15 @@
     }
     cue.append(g);
   }
+  const evidence = evidencePanel(data, active, records, (id,on)=>{
+    if (on) active.add(id); else active.delete(id);
+    update(true);
+  }, (id,key)=>{
+    selected=id; cue.value=key; mode="interference"; update(true);
+    document.querySelector(".layout").scrollIntoView({block:"start"});
+    rows.get(id).lastChild.focus({preventScroll:true});
+    rows.get(id).scrollIntoView({block:"nearest"});
+  });
   const rows = new Map();
   for (const r of data.records) {
     const row = document.createElement("div");
@@ -128,6 +137,7 @@
   function update(recompute) {
     const n = +bins.value;
     if (recompute) {
+      evidence.render();
       simulation = simulateDynamics(data, active, +day.value, boosts, $("consolidated").checked);
       full = computeField(data, active, cue.value, d, simulation.weights);
     }
@@ -155,6 +165,7 @@
     display();
   }
   function reset() {
+    evidence.reset();
     day.value=0; boosts.length=0; $("consolidated").checked=true;
     records.forEach(r=>active.add(r.id));
     cue.value = data.cues["token:tk_water"] ? "token:tk_water" : cue.options[0].value;

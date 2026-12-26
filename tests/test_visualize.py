@@ -28,7 +28,7 @@ class VisualizeExportTests(unittest.TestCase):
         start = html.index('type="application/json">') + len('type="application/json">')
         end = html.index("</script>", start)
         payload = json.loads(html[start:end])
-        self.assertEqual(set(payload), {"dimensions", "demo", "records", "cues"})
+        self.assertEqual(set(payload), {"dimensions", "demo", "records", "cues", "abstractions"})
         self.assertFalse(payload["demo"])
         row, = payload["records"]
         self.assertEqual(row["text"], "The FROG was SITTING in the POND.")
@@ -45,7 +45,7 @@ class VisualizeExportTests(unittest.TestCase):
             export_html(output, self.root, dimensions=2)
         self.assertFalse(output.exists())
 
-    def test_demo_reconstructs_five_distinct_records_without_persisting_them(self):
+    def test_demo_reconstructs_seven_distinct_records_without_persisting_them(self):
         output = self.root / "demo.html"
         override = self.root / "_memory/_agent/patterns/pt_event_01.md"
         override.parent.mkdir(parents=True)
@@ -56,8 +56,11 @@ class VisualizeExportTests(unittest.TestCase):
         end = html.index("</script>", start)
         payload = json.loads(html[start:end])
         self.assertTrue(payload["demo"])
-        self.assertEqual(len(payload["records"]), 5)
-        self.assertEqual(len({row["text"] for row in payload["records"]}), 5)
+        rule, = payload["abstractions"]
+        self.assertEqual((rule["support"], rule["observed"], rule["category"]), (3, 4, "tk_water_body"))
+        self.assertEqual({e["id"] for e in rule["evidence"] if e["status"] == "other"}, {"mem_demo_forest"})
+        self.assertEqual(len(payload["records"]), 7)
+        self.assertEqual(len({row["text"] for row in payload["records"]}), 7)
         self.assertIn("FROG", payload["records"][0]["text"])
         self.assertIn("Because", payload["records"][1]["text"])
         self.assertFalse((self.root / "_memory/_agent/instances").exists())
@@ -88,7 +91,7 @@ class VisualizeExportTests(unittest.TestCase):
             weight = 2 ** (-30 / half)
             if i == 0:
                 weight += 0.5 * 2 ** (-18 / half)
-            if row["pattern"] == "pt_event_01":
+            if row["pattern"] == "pt_event_01" and row["slots"]["action"] == "tk_sitting":
                 weight *= 1.25
             field.add(row["id"], {k: v * weight for k, v in row["features"].items()})
         expected = field.search({"token:tk_water": 1}, bins=17)
